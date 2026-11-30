@@ -3,13 +3,13 @@ name: HSLinkPro Pipeline
 on:
   push:
     paths:
-      - '.github/workflows/HPM-build.yml'
+      - '.github/workflows/HSLinkPro-build.yml'
       - 'projects/HSLink-Pro/**'
     tags:
       - 'HSLinkPro*'
   pull_request:
     paths:
-      - '.github/workflows/HPM-build.yml'
+      - '.github/workflows/HSLinkPro-build.yml'
       - 'projects/HSLink-Pro/**'
 
   workflow_dispatch:
