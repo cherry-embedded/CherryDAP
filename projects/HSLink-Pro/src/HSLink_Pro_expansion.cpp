@@ -15,7 +15,6 @@
 #include <hpm_spi.h>
 #include "HSLink_Pro_expansion.h"
 
-#include <dp_common.h>
 #include <led_extern.h>
 #include <MultiTimer.h>
 

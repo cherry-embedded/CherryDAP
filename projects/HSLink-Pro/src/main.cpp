@@ -31,7 +31,7 @@ ATTR_ALWAYS_INLINE
 static inline void SWDIO_DIR_Init(void) {
     HPM_IOC->PAD[SWDIO_DIR].FUNC_CTL = IOC_PAD_FUNC_CTL_ALT_SELECT_SET(0);
 
-    gpiom_set_pin_controller(HPM_GPIOM, GPIO_GET_PORT_INDEX(SWDIO_DIR), GPIO_GET_PIN_INDEX(SWDIO_DIR), PIN_GPIOM);
+    gpiom_configure_pin_control_setting(SWDIO_DIR);
     gpio_set_pin_output(PIN_GPIO, GPIO_GET_PORT_INDEX(SWDIO_DIR), GPIO_GET_PIN_INDEX(SWDIO_DIR));
     gpio_write_pin(PIN_GPIO, GPIO_GET_PORT_INDEX(SWDIO_DIR), GPIO_GET_PIN_INDEX(SWDIO_DIR), 1);
 }
@@ -90,7 +90,6 @@ int main() {
         ewdg_refresh(HPM_EWDG0);
         chry_dap_handle();
         chry_dap_usb2uart_handle();
-        usb2uart_handler();
         HSP_Loop();
 #if CONFIG_CHERRYDAP_USE_CUSTOM_HID
         HID_Handle();

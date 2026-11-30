@@ -29,6 +29,8 @@ typedef enum {
 
 typedef struct {
     uint32_t magic;
+    // boost / swd_port_mode / jtag_port_mode 仅为兼容上位机协议和已保存的配置而保留，
+    // 移除 SPI 模式后 SWD/JTAG 固定使用 GPIO 模式，这三个字段不再影响调试口驱动
     bool boost;
     PORT_Mode_t swd_port_mode;
     PORT_Mode_t jtag_port_mode;
