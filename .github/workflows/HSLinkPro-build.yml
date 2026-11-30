@@ -3,13 +3,13 @@ name: HSLinkPro Pipeline
 on:
   push:
     paths:
-      - '.github/workflows/HPM-build.yml'
+      - '.github/workflows/HSLinkPro-build.yml'
       - 'projects/HSLink-Pro/**'
     tags:
       - 'HSLinkPro*'
   pull_request:
     paths:
-      - '.github/workflows/HPM-build.yml'
+      - '.github/workflows/HSLinkPro-build.yml'
       - 'projects/HSLink-Pro/**'
 
   workflow_dispatch:
@@ -27,6 +27,9 @@ jobs:
           submodules: true
 
       - uses: gregdavill/setup-riscv-gnu-toolchain@v2.0
+        env:
+          # 不传 token 时 action 会给 curl 传一个空参数，新版 curl 会直接报错
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install HPM SDK
         run: |
