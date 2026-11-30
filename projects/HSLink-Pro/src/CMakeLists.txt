@@ -62,15 +62,8 @@ sdk_compile_definitions(-DPIN_JTAG_TRST=IOC_PAD_PB14)
 sdk_compile_definitions(-DPIN_SRST=IOC_PAD_PB15)
 sdk_compile_definitions(-DSWDIO_DIR=IOC_PAD_PA30)
 
-sdk_app_inc(SW_DP)
-sdk_app_src(SW_DP/SW_DP.c)
-sdk_app_src(SW_DP/SW_DP_SPI.c)
-sdk_app_src(SW_DP/SW_DP_IO.c)
-
-sdk_app_inc(JTAG_DP)
-sdk_app_src(JTAG_DP/JTAG_DP.c)
-sdk_app_src(JTAG_DP/JTAG_DP_SPI.c)
-sdk_app_src(JTAG_DP/JTAG_DP_IO.c)
+sdk_app_inc(CJTAG_DP)
+sdk_app_src(CJTAG_DP/CJTAG_DP.c)
 
 sdk_app_src(swd_host/swd_host.c)
 sdk_app_inc(swd_host)
@@ -85,19 +78,23 @@ sdk_inc(../../../DAP/Include)
 sdk_app_src(../../../dap_main.c)
 sdk_app_src(../../../DAP/Source/DAP_vendor.c)
 sdk_app_src(../../../DAP/Source/DAP.c)
+sdk_app_src(../../../DAP/Source/JTAG_DP.c)
+sdk_app_src(../../../DAP/Source/SW_DP.c)
 
 sdk_app_src(../../../CherryRB/chry_ringbuffer.c)
 
 sdk_inc(../common)
 
 sdk_app_src(main.cpp)
-sdk_app_src(dp_common.c)
 sdk_app_src(reset_way.cpp)
 sdk_app_src(setting.cpp)
 sdk_app_src(led_extern.cpp)
 
 sdk_compile_definitions(-DPRODUCT_STRING="HSLink Pro")
 sdk_compile_definitions(-DCONFIG_CHERRYDAP_USE_CUSTOM_HID=1)
+# USB2UART 的 RX DMA 回调和 UART 空闲中断都会写 ringbuffer，需要关闭中断嵌套
+sdk_compile_definitions(-DUSE_NONVECTOR_MODE=1)
+sdk_compile_definitions(-DDISABLE_IRQ_PREEMPTIVE=1)
 sdk_app_src(HSLink_Pro_expansion.cpp)
 
 file(GLOB_RECURSE HID_COMM_SRC
@@ -107,7 +104,7 @@ file(GLOB_RECURSE HID_COMM_SRC
 sdk_app_src(${HID_COMM_SRC})
 sdk_app_inc(HID_COMM)
 
-sdk_compile_options(-O2)
+sdk_compile_options(-O3)
 
 sdk_ld_options("-lm")
 

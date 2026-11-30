@@ -12,14 +12,13 @@ HSLink Pro 是一款使用 HPM5301 芯片的一个 CherryDAP 实现。其中主�
 
 - [x] 提供最高80MHz的 SWD 和 JTAG 速率
 - [x] 电平转换功能，适配任意电平的目标板
-- [x] 同时支持 SWD 和 JTAG 协议
+- [x] 同时支持 SWD、JTAG 和 cJTAG 协议
 - [x] 支持为目标板提供最高 1A 负载的供电能力
 - [x] 支持虚拟串口功能
 - [x] 支持串口的 DTR/RTS 控制，可为 ESP32 等MCU提供自动下载
 - [x] 支持SWD模式下对 Arm 芯片进行写`SYSRESETREQ` 和 `VECTRESET` 软复位
 - [x] 支持通过上位机进行持久化配置
 - [x] 支持通过上位机进行固件升级
-- [x] 可通过上位机设置是否开启速度Boost
 - [x] 可通过上位机设置是否开启电平转换
 - [x] 可通过上位机设置是否固定输出电源
 - [x] 可通过上位机设置是否开启软复位
@@ -60,15 +59,9 @@ HSLink Pro 的引脚定义满足 [20-pin J-Link Connector](https://wiki.segger.c
 
 ## 上位机配置项
 
-* 速度Boost
-  * 启用后实际的速度是Keil中配置的速度（以及其他通过`DAP_SWJ_Clock`接口调用设置的速度）的10倍，上限80M
-* SWD/JTAG输出方式
-  * SPI模式为使用SPI外设模拟时序
-  * GPIO模式为GPIO模拟时序
-  * JTAG_SHIFT 加速
-    * 该设置项只有当JTAG输出方式设置为SPI时才会生效
-    * 选择启用代表将使用SPI外设模拟JTAG的单bit数据（可能会导致一些兼容性问题）
-    * 选择禁用代表将使用GPIO模拟JTAG的单bit数据（兼容性较好）
+* 速度Boost、SWD/JTAG输出方式
+  * 固件已移除 SPI 模拟时序，SWD/JTAG/cJTAG 固定使用 GPIO 模拟时序
+  * 这两项设置仅为兼容上位机和已保存的配置而保留，修改后不再生效
 
 * 参考电压
   * 在Vref没有电压输入或电压小于等于1.6V时，调试器内部Tvcc的电压
