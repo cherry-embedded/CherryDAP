@@ -46,6 +46,12 @@ const uint8_t DEFAULT_ADC_CYCLE = 20;
 
 static uint32_t pwm_current_reload;
 
+// 1.3.1: R19 (150k) charges C60 (4.7uF) against the SGM6607A EN pull-down.
+// At 5V the normal 38% duty can sustain operation but cannot reliably start it.
+static constexpr uint8_t BOOST_START_DUTY = 95;
+static constexpr uint32_t BOOST_START_MS = 1200;
+static uint64_t boost_ready_at_ms;
+
 static uint32_t GPIO_Power_EN = IOC_PAD_PA31;
 static uint32_t GPIO_Port_EN = IOC_PAD_PA04;
 static uint32_t GPIO_BTN = IOC_PAD_PA03;
@@ -88,10 +94,15 @@ static void set_pwm_waveform_edge_aligned_duty(uint8_t duty) {
 }
 
 static void Power_PWM_Init(void) {
-    // PA10 100k PWM，占空比50%
+    // PA10 100k PWM
     HPM_IOC->PAD[IOC_PAD_PA10].FUNC_CTL = IOC_PA10_FUNC_CTL_GPTMR0_COMP_2;
     set_pwm_waveform_edge_aligned_frequency(DEFAULT_PWM_FREQ);
-    set_pwm_waveform_edge_aligned_duty(DEFAULT_PWM_DUTY); // 以目前的控制形式来看，电压越高，输出电压就越小，先给个较高的占空比
+    if (CheckHardwareVersion(1, 3, 1) && HSLink_Setting.power.vref > 3.3) {
+        set_pwm_waveform_edge_aligned_duty(BOOST_START_DUTY);
+        boost_ready_at_ms = millis() + BOOST_START_MS;
+    } else {
+        set_pwm_waveform_edge_aligned_duty(DEFAULT_PWM_DUTY);
+    }
 }
 
 static void Power_Set_TVCC_Voltage(double voltage) {
@@ -454,8 +465,10 @@ extern "C" void HSP_Init(void) {
     WS2812_Init();
     Button_Init();
 
-    Power_Turn(HSLink_Setting.power.power_on);
-    Port_Turn(HSLink_Setting.power.port_on);
+    if (!boost_ready_at_ms) {
+        Power_Turn(HSLink_Setting.power.power_on);
+        Port_Turn(HSLink_Setting.power.port_on);
+    }
 
 #ifdef WS2812_TEST
     printf("blue\r\n");
@@ -490,6 +503,16 @@ extern "C" void HSP_Loop(void) {
         last_pwr_chk_time = millis();
         // 检测VREF电压
         double vref = Get_VREF_Voltage();
+
+        // Keep sampling VREF while EN charges. Allow one poll for the PWM
+        // filter to settle before connecting target power and the port.
+        if (boost_ready_at_ms) {
+            if (millis() >= boost_ready_at_ms) {
+                Power_Set_TVCC_Voltage(vref > 1.6 ? vref : HSLink_Setting.power.vref);
+                boost_ready_at_ms = 0;
+            }
+            return;
+        }
 
         if (vref > 1.6) {
             Power_Set_TVCC_Voltage(vref);
