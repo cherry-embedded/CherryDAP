@@ -9,6 +9,10 @@
 #include <hpm_gpio_drv.h>
 #include <hpm_spi.h>
 
+static uint8_t ws2812_buffer[3];
+static uint8_t ws2812_spi_buffer[NeoPixel_SPI_Polling::CalcSpiBufferSize(1)];
+static NeoPixel_GPIO_Polling neopixel_gpio{1, ws2812_buffer};
+static NeoPixel_SPI_Polling neopixel_spi{1, ws2812_buffer, ws2812_spi_buffer};
 NeoPixel *neopixel = nullptr;
 ATTR_RAMFUNC
 static void __WS2812_Config_Init(void *user_data) {
@@ -36,13 +40,10 @@ static void __WS2812_Config_Unlock(void *user_data) {
 }
 
 extern "C" void WS2812_Init() {
-    if (neopixel) {
-        delete neopixel;
-    }
+    memset(ws2812_buffer, 0, sizeof(ws2812_buffer));
     if (CheckHardwareVersion(0, 0, 0) or
         CheckHardwareVersion(1, 0, 0xFF) or
         CheckHardwareVersion(1, 1, 0xFF)) {
-        auto neopixel_gpio = new NeoPixel_GPIO_Polling{1};
         NeoPixel_GPIO_Polling::interface_config_t config = {
                 .init = __WS2812_Config_Init,
                 .set_level = __WS2812_Config_SetLevel,
@@ -52,10 +53,10 @@ extern "C" void WS2812_Init() {
                 .low_nop_cnt = 18,
                 .user_data = nullptr,
         };
-        neopixel_gpio->SetInterfaceConfig(&config);
-        neopixel = reinterpret_cast<NeoPixel *>(neopixel_gpio);
-    } else if (CheckHardwareVersion(1, 2, 0xFF) or CheckHardwareVersion(1,3,0xFF)) {
-        auto _neopixel = new NeoPixel_SPI_Polling{1};
+        neopixel_gpio.SetInterfaceConfig(&config);
+        neopixel = &neopixel_gpio;
+    } else if (CheckHardwareVersion(1, 2, 0xFF) or CheckHardwareVersion(1, 3, 0xFF)) {
+        memset(ws2812_spi_buffer, 0, sizeof(ws2812_spi_buffer));
         NeoPixel_SPI_Polling::interface_config_t config = {
                 .init = [](void *) {
                     HPM_IOC->PAD[IOC_PAD_PA07].FUNC_CTL = IOC_PA07_FUNC_CTL_SPI0_MOSI;
@@ -83,8 +84,8 @@ extern "C" void WS2812_Init() {
                 },
                 .trans = [](uint8_t *data, uint32_t len, void *user_data) { hpm_spi_transmit_blocking(HPM_SPI0, data, len, 0xFFFF); },
                 .user_data = nullptr};
-        _neopixel->SetInterfaceConfig(&config);
-        neopixel = reinterpret_cast<NeoPixel *>(_neopixel);
+        neopixel_spi.SetInterfaceConfig(&config);
+        neopixel = &neopixel_spi;
     }
 }
 extern "C" void WS2812_SetColor(uint32_t color) {

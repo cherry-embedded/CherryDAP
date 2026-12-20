@@ -25,6 +25,12 @@ find_package(hpm-sdk REQUIRED HINTS $ENV{HPM_SDK_BASE})
 
 project(HSLink-Pro)
 
+sdk_compile_options(
+    "$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>"
+    "$<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>"
+    "$<$<COMPILE_LANGUAGE:CXX>:-fno-use-cxa-atexit>"
+)
+
 # 设置版本号
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/.version)
     file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/.version BUILD_VERSION)

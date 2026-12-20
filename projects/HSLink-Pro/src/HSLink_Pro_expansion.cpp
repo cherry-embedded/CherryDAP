@@ -270,14 +270,18 @@ static void __WS2812_Config_Unlock(void *user_data) {
     enable_global_irq(CSR_MSTATUS_MIE_MASK);
 }
 
+static uint8_t ws2812_buffer[3];
+static uint8_t ws2812_spi_buffer[NeoPixel_SPI_Polling::CalcSpiBufferSize(1)];
+static NeoPixel_GPIO_Polling neopixel_gpio{1, ws2812_buffer};
+static NeoPixel_SPI_Polling neopixel_spi{1, ws2812_buffer, ws2812_spi_buffer};
 NeoPixel *neopixel = nullptr;
 
 static void WS2812_Init(void) {
+    memset(ws2812_buffer, 0, sizeof(ws2812_buffer));
     if (CheckHardwareVersion(0, 0, 0) or
         CheckHardwareVersion(1, 0, 0xFF) or
         CheckHardwareVersion(1, 1, 0xFF)
             ) {
-        auto _neopixel = new NeoPixel_GPIO_Polling{1};
         NeoPixel_GPIO_Polling::interface_config_t config = {
                 .init = __WS2812_Config_Init,
                 .set_level = __WS2812_Config_SetLevel,
@@ -287,11 +291,11 @@ static void WS2812_Init(void) {
                 .low_nop_cnt = 15,
                 .user_data = nullptr,
         };
-        _neopixel->SetInterfaceConfig(&config);
-        neopixel = reinterpret_cast<NeoPixel *>(_neopixel);
+        neopixel_gpio.SetInterfaceConfig(&config);
+        neopixel = &neopixel_gpio;
     } else if (CheckHardwareVersion(1, 2, 0xFF) or
         CheckHardwareVersion(1, 3, 0xFF)) {
-        auto _neopixel = new NeoPixel_SPI_Polling{1};
+        memset(ws2812_spi_buffer, 0, sizeof(ws2812_spi_buffer));
         NeoPixel_SPI_Polling::interface_config_t config = {
                 .init = [](void *) {
                     HPM_IOC->PAD[IOC_PAD_PA07].FUNC_CTL = IOC_PA07_FUNC_CTL_SPI0_MOSI;
@@ -322,8 +326,8 @@ static void WS2812_Init(void) {
                 },
                 .user_data = nullptr
         };
-        _neopixel->SetInterfaceConfig(&config);
-        neopixel = reinterpret_cast<NeoPixel *>(_neopixel);
+        neopixel_spi.SetInterfaceConfig(&config);
+        neopixel = &neopixel_spi;
     }
 }
 
