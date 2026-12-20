@@ -4,6 +4,10 @@
 #include "neopixel.h"
 
 void NeoPixel_GPIO_Polling::Flush() {
+    if (buffer == nullptr || config.set_level == nullptr) {
+        return;
+    }
+
     if (config.lock) {
         config.lock(config.user_data);
     }

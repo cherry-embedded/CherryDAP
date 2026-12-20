@@ -22,6 +22,12 @@ find_package(hpm-sdk REQUIRED HINTS $ENV{HPM_SDK_BASE})
 
 project(HSLink-Pro-Bootloader)
 
+sdk_compile_options(
+    "$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>"
+    "$<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>"
+    "$<$<COMPILE_LANGUAGE:CXX>:-fno-use-cxa-atexit>"
+)
+
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../src/.version)
     file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/../src/.version BUILD_VERSION)
     string(STRIP ${BUILD_VERSION} BUILD_VERSION)

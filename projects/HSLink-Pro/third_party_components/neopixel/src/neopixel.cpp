@@ -2,28 +2,17 @@
 // Created by yekai on 2025/3/11.
 //
 
-#include <cstdlib>
-#include <cstdio>
 #include "neopixel.h"
 
-NeoPixel::NeoPixel(NeoPixel::interface_type_t interfaceType, uint32_t pixel_cnt, uint8_t *buffer) {
-    this->interfaceType = interfaceType;
-    this->pixel_cnt = pixel_cnt;
-    if (buffer == nullptr) {
-        this->buffer = (uint8_t *) malloc(pixel_cnt * 3);
-        buffer_is_from_malloc = true;
-    } else {
-        this->buffer = buffer;
-        buffer_is_from_malloc = false;
+NeoPixel::NeoPixel(NeoPixel::interface_type_t interfaceType, uint32_t pixel_cnt, uint8_t *buffer)
+    : interfaceType(interfaceType), pixel_cnt(pixel_cnt), buffer(buffer) {
+    if (this->buffer != nullptr) {
+        memset(this->buffer, 0, pixel_cnt * 3);
     }
-    if (this->buffer == nullptr) {
-        printf("malloc failed\n");
-    }
-    memset(this->buffer, 0, pixel_cnt * 3);
 }
 
 void NeoPixel::SetPixel(uint8_t pixel_idx, uint8_t r, uint8_t g, uint8_t b) {
-    if (pixel_idx >= pixel_cnt) {
+    if (buffer == nullptr || pixel_idx >= pixel_cnt) {
         return;
     }
     buffer[pixel_idx * 3] = g;
@@ -36,7 +25,7 @@ void NeoPixel::SetPixel(uint8_t pixel_idx, uint32_t color) {
 }
 
 void NeoPixel::SetPixel(uint8_t pixel_idx, const Color &color) {
-    if (pixel_idx >= pixel_cnt) {
+    if (buffer == nullptr || pixel_idx >= pixel_cnt) {
         return;
     }
     buffer[pixel_idx * 3] = color.g;
@@ -45,10 +34,9 @@ void NeoPixel::SetPixel(uint8_t pixel_idx, const Color &color) {
 }
 
 void NeoPixel::ModifyPixel(uint8_t pixel_idx, NeoPixel::color_type_t color, uint8_t value) {
-    if (pixel_idx >= pixel_cnt) {
+    if (buffer == nullptr || pixel_idx >= pixel_cnt) {
         return;
     }
-//    printf("ModifyPixel before %d %d %d\n", buffer[pixel_idx * 3], buffer[pixel_idx * 3 + 1], buffer[pixel_idx * 3 + 2]);
     switch (color) {
         case NeoPixel::color_type_t::COLOR_R:
             buffer[pixel_idx * 3 + 1] = value;
@@ -59,12 +47,5 @@ void NeoPixel::ModifyPixel(uint8_t pixel_idx, NeoPixel::color_type_t color, uint
         case NeoPixel::color_type_t::COLOR_B:
             buffer[pixel_idx * 3 + 2] = value;
             break;
-    }
-//    printf("ModifyPixel after %d %d %d\n", buffer[pixel_idx * 3], buffer[pixel_idx * 3 + 1], buffer[pixel_idx * 3 + 2]);
-}
-
-NeoPixel::~NeoPixel() {
-    if (buffer_is_from_malloc) {
-        free(buffer);
     }
 }
